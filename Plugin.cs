@@ -195,7 +195,7 @@ namespace UnrestrictedWeapons
             }
         }
 
-        [HarmonyPatch(typeof(WeaponSelector), "Initialize", new Type[] { typeof(HardpointSet), typeof(NuclearOption.SavedMission.SavedLoadout.SelectedMount?) })]
+        [HarmonyPatch(typeof(WeaponSelector), "Initialize", new Type[] { typeof(HardpointSet), typeof(NuclearOption.SavedMission.SavedMount) })]
         static class WeaponSelectorInitializePatch
         {
             static void Postfix(WeaponSelector __instance)

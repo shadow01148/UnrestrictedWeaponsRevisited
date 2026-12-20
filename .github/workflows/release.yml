@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create/use (e.g. v1.6.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.x"
+
+      - name: Resolve tag
+        id: tag
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      # Game/BepInEx reference assemblies live in lib/ (private repo only).
+      - name: Check reference assemblies
+        shell: pwsh
+        run: |
+          if (-not (Test-Path lib/Assembly-CSharp.dll)) { throw "lib/Assembly-CSharp.dll missing - commit game reference DLLs to lib/" }
+
+      - name: Build
+        run: dotnet build UnrestrictedWeapons.csproj -c Release --nologo
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $stage = "dist/UnrestrictedWeapons"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item bin/Release/netstandard2.1/UnrestrictedWeapons.dll $stage
+          Copy-Item README.md $stage
+          Compress-Archive -Path $stage -DestinationPath "UnrestrictedWeapons-${{ steps.tag.outputs.tag }}.zip"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          files: UnrestrictedWeapons-${{ steps.tag.outputs.tag }}.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true
