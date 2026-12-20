@@ -1,0 +1,35 @@
+{
+  "id": "UnrestrictedWeapons",
+  "displayName": "Unrestricted Weapons",
+  "description": "Allows any weapon on any pylon, including modded mounts and cargo bays, with a searchable weapon dropdown (search text persists, keybinds suppressed while typing). Optional blacklist/whitelist name filter and vanilla AI loadouts. Originally by nikkorap, maintained by JUSTJ7780; this fork adds the 0.35 fixes.",
+  "tags": [
+    "cheat",
+    "QoL",
+    "weapons"
+  ],
+  "urls": [
+    {
+      "name": "info",
+      "url": "https://github.com/shadow01148/UnrestrictedWeaponsRevisited"
+    }
+  ],
+  "authors": [
+    "nikkorap",
+    "JUSTJ7780",
+    "shadow01148"
+  ],
+  "githubOwner": "shadow01148",
+  "githubRepoName": "UnrestrictedWeaponsRevisited",
+  "autoUpdateArtifacts": "True",
+  "artifacts": [
+    {
+      "fileName": "UnrestrictedWeapons-v1.6.0.zip",
+      "version": "1.6.0",
+      "category": "release",
+      "type": "plugin",
+      "gameVersion": "0.35",
+      "downloadUrl": "https://github.com/shadow01148/UnrestrictedWeaponsRevisited/releases/download/v1.6.0/UnrestrictedWeapons-v1.6.0.zip",
+      "hash": "sha256:498863590f7837c8d0ae17d4f362779a3e02090fb926bcf985b55c8702ce2ac5"
+    }
+  ]
+}
