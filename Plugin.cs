@@ -7,6 +7,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Rewired;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -363,12 +364,71 @@ namespace UnrestrictedWeapons
         private string _searchText = string.Empty;
         private bool _focusedThisOpen;
         private WeaponSelector _selector;
+        // Keyboard maps disabled while the search field has focus, so typing a search
+        // doesn't fire game keybinds. Restored as soon as focus leaves the field.
+        private readonly List<ControllerMap> _disabledKeyboardMaps = new List<ControllerMap>();
+        private bool _keysSuppressed;
 
         public void Configure(WeaponSelector selector, TMP_Dropdown dropdown, TextMeshProUGUI styleSource)
         {
             _selector = selector;
             _dropdown = dropdown;
             _styleSource = styleSource;
+        }
+
+        private void OnDestroy()
+        {
+            RestoreKeys();
+        }
+
+        private void SyncKeySuppression()
+        {
+            bool focused = _searchField != null && _searchField.isFocused;
+            if (focused && !_keysSuppressed)
+            {
+                SuppressKeys();
+            }
+            else if (!focused && _keysSuppressed)
+            {
+                RestoreKeys();
+            }
+        }
+
+        private void SuppressKeys()
+        {
+            var player = GameManager.playerInput;
+            if (player == null || player.controllers == null || player.controllers.maps == null)
+            {
+                return;
+            }
+
+            var maps = new List<ControllerMap>();
+            player.controllers.maps.GetAllMaps(ControllerType.Keyboard, maps);
+            _disabledKeyboardMaps.Clear();
+            foreach (ControllerMap map in maps)
+            {
+                if (map != null && map.enabled)
+                {
+                    map.enabled = false;
+                    _disabledKeyboardMaps.Add(map);
+                }
+            }
+
+            _keysSuppressed = true;
+        }
+
+        private void RestoreKeys()
+        {
+            foreach (ControllerMap map in _disabledKeyboardMaps)
+            {
+                if (map != null)
+                {
+                    map.enabled = true;
+                }
+            }
+
+            _disabledKeyboardMaps.Clear();
+            _keysSuppressed = false;
         }
 
         private void Update()
@@ -388,6 +448,8 @@ namespace UnrestrictedWeapons
             {
                 HandleDropdownRootChanged(liveDropdown);
             }
+
+            SyncKeySuppression();
 
             if (_activeDropdownRoot == null)
             {

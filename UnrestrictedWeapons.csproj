@@ -15,6 +15,7 @@
     <Reference Include="UnityEngine.TextCoreFontEngineModule" HintPath="lib\UnityEngine.TextCoreFontEngineModule.dll" Private="false" />
     <Reference Include="Unity.TextMeshPro" HintPath="lib\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="Mirage" HintPath="lib\Mirage.dll" Private="false" />
+    <Reference Include="Rewired_Core" HintPath="lib\Rewired_Core.dll" Private="false" />
     <Reference Include="BepInEx" HintPath="lib\BepInEx.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="lib\0Harmony.dll" Private="false" />
   </ItemGroup>
