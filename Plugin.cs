@@ -368,6 +368,8 @@ namespace UnrestrictedWeapons
         // doesn't fire game keybinds. Restored as soon as focus leaves the field.
         private readonly List<ControllerMap> _disabledKeyboardMaps = new List<ControllerMap>();
         private bool _keysSuppressed;
+        // ScrollRect sensitivity captured before first change; scaled up for long lists below.
+        private float _baseScrollSensitivity = -1f;
 
         public void Configure(WeaponSelector selector, TMP_Dropdown dropdown, TextMeshProUGUI styleSource)
         {
@@ -460,10 +462,8 @@ namespace UnrestrictedWeapons
             {
                 BuildSearchField(_activeDropdownRoot);
                 CacheDropdownItems(_activeDropdownRoot);
-                if (!string.IsNullOrEmpty(_searchText))
-                {
-                    ApplyFilter();
-                }
+                // Always: reapplies a preserved search, and tunes scroll speed for the full list.
+                ApplyFilter();
             }
             else
             {
@@ -677,9 +677,12 @@ namespace UnrestrictedWeapons
             // restack visible rows and size scroll content. Touching anchors/sizes fights layout.
             string[] tokens = Normalize(_searchText).Split(new char[] { (char)32 }, StringSplitOptions.RemoveEmptyEntries);
             bool hasSearch = tokens.Length > 0;
+            int visibleCount = 0;
             foreach (DropdownItemEntry item in _items)
             {
-                item.Root.SetActive(!hasSearch || tokens.All(token => item.SearchText.Contains(token)));
+                bool visible = !hasSearch || tokens.All(token => item.SearchText.Contains(token));
+                item.Root.SetActive(visible);
+                if (visible) visibleCount++;
             }
 
             // ponytail: fallback only if template Content has no LayoutGroup to restack rows.
@@ -712,6 +715,14 @@ namespace UnrestrictedWeapons
                 : _activeDropdownRoot.GetComponentInChildren<ScrollRect>(true);
             if (scrollRect != null)
             {
+                // ScrollRect moves content by wheelDelta * scrollSensitivity pixels, so the template's
+                // tuning (made for ~15 options) crawls through ~200 mounts. Scale it with list length:
+                // a full list scrolls ~14x per notch, a short filtered list stays near template speed.
+                if (_baseScrollSensitivity < 0f)
+                {
+                    _baseScrollSensitivity = scrollRect.scrollSensitivity;
+                }
+                scrollRect.scrollSensitivity = _baseScrollSensitivity * Mathf.Clamp(visibleCount / 15f, 1f, 16f);
                 scrollRect.StopMovement();
                 scrollRect.verticalNormalizedPosition = 1f;
             }
