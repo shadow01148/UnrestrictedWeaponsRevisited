@@ -356,9 +356,6 @@ namespace UnrestrictedWeapons
         private GameObject _searchOverlayRoot;
         private TMP_InputField _searchField;
         private RectTransform _viewportRect;
-        private Vector2 _originalViewportOffsetMin;
-        private Vector2 _originalViewportOffsetMax;
-        private bool _viewportModified;
         private readonly List<DropdownItemEntry> _items = new List<DropdownItemEntry>();
         // Persists across dropdown close/open so picking an item doesn't wipe the search.
         private string _searchText = string.Empty;
@@ -473,16 +470,9 @@ namespace UnrestrictedWeapons
 
         private void HandleDropdownRootChanged(GameObject newRoot)
         {
-            if (_viewportRect != null && _viewportModified)
-            {
-                _viewportRect.offsetMin = _originalViewportOffsetMin;
-                _viewportRect.offsetMax = _originalViewportOffsetMax;
-            }
-
             _activeDropdownRoot = newRoot;
             _searchField = null;
             _viewportRect = null;
-            _viewportModified = false;
             _items.Clear();
             _focusedThisOpen = false;
 
@@ -509,14 +499,6 @@ namespace UnrestrictedWeapons
                 return;
             }
 
-            if (!_viewportModified)
-            {
-                _viewportModified = true;
-                _originalViewportOffsetMin = _viewportRect.offsetMin;
-                _originalViewportOffsetMax = _viewportRect.offsetMax;
-                ApplyViewportInset();
-            }
-
             if (_searchOverlayRoot == null)
             {
                 _searchOverlayRoot = new GameObject("WeaponSearchOverlay", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
@@ -526,10 +508,10 @@ namespace UnrestrictedWeapons
                 RectTransform searchRect = _searchOverlayRoot.GetComponent<RectTransform>();
                 searchRect.anchorMin = new Vector2(0f, 1f);
                 searchRect.anchorMax = new Vector2(1f, 1f);
-                searchRect.pivot = new Vector2(0.5f, 1f);
+                searchRect.pivot = new Vector2(0.5f, 0f);
 
                 Image background = _searchOverlayRoot.GetComponent<Image>();
-                background.color = new Color(0f, 0f, 0f, 0.85f);
+                background.color = new Color(0f, 0f, 0f, 0.95f);
                 background.raycastTarget = true;
 
                 GameObject textArea = new GameObject("Text Area", typeof(RectTransform));
@@ -587,19 +569,6 @@ namespace UnrestrictedWeapons
             _searchField.ActivateInputField();
         }
 
-        private void ApplyViewportInset()
-        {
-            if (_viewportRect == null || !_viewportModified)
-            {
-                return;
-            }
-
-            float topInset = SearchBarHeight + (SearchBarMargin * 2f);
-            _viewportRect.offsetMax = new Vector2(
-                _originalViewportOffsetMax.x,
-                _originalViewportOffsetMax.y - topInset);
-        }
-
         private void UpdateOverlayPlacement(GameObject dropdownRoot)
         {
             if (_searchOverlayRoot == null)
@@ -613,9 +582,8 @@ namespace UnrestrictedWeapons
                 return;
             }
 
-            searchRect.anchoredPosition = new Vector2(0f, -SearchBarMargin);
-            searchRect.sizeDelta = new Vector2(-2f * SearchBarMargin, SearchBarHeight);
-            ApplyViewportInset();
+            searchRect.anchoredPosition = new Vector2(0f, 2f);
+            searchRect.sizeDelta = new Vector2(0f, SearchBarHeight);
         }
 
         private TextMeshProUGUI CreateTextElement(string name, Transform parent, string text, Color color)
