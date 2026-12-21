@@ -31,11 +31,11 @@ jobs:
           $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
           "tag=$tag" >> $env:GITHUB_OUTPUT
 
-      # Game/BepInEx reference assemblies live in lib/ (private repo only).
+      # Reference DLLs are not committed to this public repo (NOMNOM compliance).
       - name: Check reference assemblies
         shell: pwsh
         run: |
-          if (-not (Test-Path lib/Assembly-CSharp.dll)) { throw "lib/Assembly-CSharp.dll missing - commit game reference DLLs to lib/" }
+          if (-not (Test-Path lib/Assembly-CSharp.dll)) { throw "lib/Assembly-CSharp.dll missing - supply game reference DLLs locally or via CI artifact/secret." }
 
       - name: Build
         run: dotnet build UnrestrictedWeapons.csproj -c Release --nologo

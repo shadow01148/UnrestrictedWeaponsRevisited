@@ -358,7 +358,7 @@ namespace UnrestrictedWeapons
         private RectTransform _viewportRect;
         private Vector2 _originalViewportOffsetMin;
         private Vector2 _originalViewportOffsetMax;
-        private float _originalViewportHeight;
+        private bool _viewportModified;
         private readonly List<DropdownItemEntry> _items = new List<DropdownItemEntry>();
         // Persists across dropdown close/open so picking an item doesn't wipe the search.
         private string _searchText = string.Empty;
@@ -473,7 +473,7 @@ namespace UnrestrictedWeapons
 
         private void HandleDropdownRootChanged(GameObject newRoot)
         {
-            if (_viewportRect != null && _originalViewportHeight > 0f)
+            if (_viewportRect != null && _viewportModified)
             {
                 _viewportRect.offsetMin = _originalViewportOffsetMin;
                 _viewportRect.offsetMax = _originalViewportOffsetMax;
@@ -482,7 +482,7 @@ namespace UnrestrictedWeapons
             _activeDropdownRoot = newRoot;
             _searchField = null;
             _viewportRect = null;
-            _originalViewportHeight = 0f;
+            _viewportModified = false;
             _items.Clear();
             _focusedThisOpen = false;
 
@@ -509,15 +509,12 @@ namespace UnrestrictedWeapons
                 return;
             }
 
-            if (_originalViewportHeight <= 0f)
+            if (!_viewportModified)
             {
-                _originalViewportHeight = _viewportRect.rect.height;
+                _viewportModified = true;
                 _originalViewportOffsetMin = _viewportRect.offsetMin;
                 _originalViewportOffsetMax = _viewportRect.offsetMax;
-                // Reserve room at top of popup for search bar instead of overlaying items.
-                _viewportRect.offsetMax = new Vector2(
-                    _originalViewportOffsetMax.x,
-                    _originalViewportOffsetMax.y - SearchBarHeight - SearchBarMargin);
+                ApplyViewportInset();
             }
 
             if (_searchOverlayRoot == null)
@@ -590,6 +587,19 @@ namespace UnrestrictedWeapons
             _searchField.ActivateInputField();
         }
 
+        private void ApplyViewportInset()
+        {
+            if (_viewportRect == null || !_viewportModified)
+            {
+                return;
+            }
+
+            float topInset = SearchBarHeight + (SearchBarMargin * 2f);
+            _viewportRect.offsetMax = new Vector2(
+                _originalViewportOffsetMax.x,
+                _originalViewportOffsetMax.y - topInset);
+        }
+
         private void UpdateOverlayPlacement(GameObject dropdownRoot)
         {
             if (_searchOverlayRoot == null)
@@ -605,6 +615,7 @@ namespace UnrestrictedWeapons
 
             searchRect.anchoredPosition = new Vector2(0f, -SearchBarMargin);
             searchRect.sizeDelta = new Vector2(-2f * SearchBarMargin, SearchBarHeight);
+            ApplyViewportInset();
         }
 
         private TextMeshProUGUI CreateTextElement(string name, Transform parent, string text, Color color)
