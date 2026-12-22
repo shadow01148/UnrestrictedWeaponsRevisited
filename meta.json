@@ -7,7 +7,7 @@
         "type": "plugin",
         "gameVersion": "0.35",
         "downloadUrl": "https://github.com/shadow01148/UnrestrictedWeaponsRevisited/releases/download/v1.6.1/UnrestrictedWeapons-v1.6.1.zip",
-        "hash": "sha256:46258f50d5fd9083c5053d3b35ff428e0693ca29dd8b686d8122379b9f3ecd97",
+        "hash": "sha256:450B3FB4C07A92A3869D12DA3B105451BFCCB6413E93B6AB5A7D771EE53ADD83",
         "extends": null,
         "dependencies": [],
         "incompatibilities": []
