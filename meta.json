@@ -1,13 +1,13 @@
 {
     "id": "com.nikkorap.justj.UnrestrictedWeapons_1.6.0",
     "artifact": {
-        "fileName": "UnrestrictedWeapons-v1.6.0.zip",
-        "version": "1.6.0",
+        "fileName": "UnrestrictedWeapons-v1.6.1.zip",
+        "version": "1.6.1",
         "category": "Release",
         "type": "plugin",
         "gameVersion": "0.35",
-        "downloadUrl": "https://github.com/shadow01148/UnrestrictedWeaponsRevisited/releases/download/v1.6.0/UnrestrictedWeapons-v1.6.0.zip",
-        "hash": "sha256:498863590f7837c8d0ae17d4f362779a3e02090fb926bcf985b55c8702ce2ac5",
+        "downloadUrl": "https://github.com/shadow01148/UnrestrictedWeaponsRevisited/releases/download/v1.6.1/UnrestrictedWeapons-v1.6.1.zip",
+        "hash": "sha256:46258f50d5fd9083c5053d3b35ff428e0693ca29dd8b686d8122379b9f3ecd97",
         "extends": null,
         "dependencies": [],
         "incompatibilities": []
